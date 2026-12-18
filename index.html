@@ -25,6 +25,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
   </defs>
 </svg>
@@ -88,12 +89,21 @@
   <!-- ===================== Projects =====================
        Two personal projects (each served at brettrowley.me/<repo>/) and the
        way into the password-protected work portfolio, in one row. -->
-  <section class="section section--projects" id="projects" aria-labelledby="projects-h">
+  <section class="section--projects" id="projects" aria-labelledby="projects-h">
     <h2 id="projects-h" class="sr-only">Projects</h2>
 
+    <!-- Plays and pauses the tiles' videos and the portfolio tile's drift.
+         Hidden until the script below wires it up; without JavaScript
+         nothing in the tiles moves. -->
+    <div class="tiles-bar wrap" hidden>
+      <button type="button" class="switch" role="switch" aria-checked="true" id="tile-motion">
+        <span>Play animations</span><span class="switch__track" aria-hidden="true"></span>
+      </button>
+    </div>
+
     <div class="tiles wrap">
-      <article class="tile tile--project">
-        <div class="tile__media"><video src="video/modernism-loop.mp4" poster="img/projects/modernism-poster.webp" width="960" height="528" muted loop playsinline preload="none" data-loop role="img" aria-label="A Kandinsky-style circle painting drawing itself inside a gallery frame"></video></div>
+      <article class="tile" style="--tile-bg: linear-gradient(#F1E0D2, #E7D5C3)">
+        <div class="tile__media"><video src="video/modernism-loop.mp4" poster="img/projects/modernism-poster.webp" width="1280" height="806" muted loop playsinline preload="none" data-loop role="img" aria-label="Kandinsky’s Circles in a Circle drawing itself shape by shape beside its animation timeline"></video></div>
         <div class="tile__body">
           <h3 class="tile__title">Animated Modernist Paintings</h3>
           <p class="tile__text">Combining my love for modernist art and interest in motion design, I recreated a collection of paintings as animated SVGs using Claude Code.</p>
@@ -101,32 +111,58 @@
         </div>
       </article>
 
-      <article class="tile tile--project">
-        <div class="tile__media"><video src="video/caligari-loop.mp4" poster="img/projects/caligari-poster.webp" width="960" height="528" muted loop playsinline preload="none" data-loop role="img" aria-label="Title card generator showing “Das Cabinet des Dr. Caligari” in jagged green lettering as the background changes"></video></div>
+      <article class="tile" style="--tile-bg: #010403">
+        <div class="tile__media"><video src="video/caligari-loop.mp4" poster="img/projects/caligari-poster.webp" width="1280" height="708" muted loop playsinline preload="none" data-loop role="img" aria-label="Title card generator: “Das Cabinet des Dr. Caligari” is typed in jagged green lettering, then its size, angle and background are adjusted"></video></div>
         <div class="tile__body">
           <h3 class="tile__title">Dr. Caligari Title Card Generator</h3>
-          <p class="tile__text">Curious whether Claude could design a typeface, I built a web app for making title cards inspired by The Cabinet of Dr. Caligari (1920).</p>
+          <p class="tile__text">Curious whether Claude could design a typeface, I built a web app for making title cards inspired by <cite>The Cabinet of Dr. Caligari</cite> (1920).</p>
           <a class="btn btn--brand btn--block" href="caligari-title-cards/">Make your own title card <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
 
-      <!-- Work portfolio: screens on one tilted plane, like the Predictive AI
-           tile in the portfolio. TODO: swap each placeholder <span> for an
-           <img src="img/projects/…" width height alt="" loading="lazy">;
-           .tile__plane styles both the same way. -->
-      <article class="tile tile--project">
-        <div class="tile__media tile__media--plane" aria-hidden="true">
+      <!-- Work portfolio: screens from the portfolio on one tilted plane, like
+           its Predictive AI tile, in two columns that drift opposite ways
+           while the tiles' animations are on. Each column holds its four
+           images twice (the second set is a hidden copy) so the loop is
+           seamless. Images are 1100 × 608 crops. -->
+      <article class="tile">
+        <div class="tile__media tile__media--plane" role="img" aria-label="Eight screens from the portfolio on a tilted plane, including a gas plume mapped over an industrial site, a confusion matrix, a card-sort similarity matrix, RapidMiner Studio and Prediction Explanations">
           <div class="tile__plane">
-            <span class="tile__placeholder"></span>
-            <span class="tile__placeholder"></span>
-            <span class="tile__placeholder"></span>
-            <span class="tile__placeholder"></span>
+            <div class="tile__col"><div class="tile__track">
+                <div class="tile__set">
+                  <img src="img/projects/plane-card-sort.webp" width="1100" height="607" alt="" loading="lazy">
+                  <img src="img/projects/plane-gas-plume.webp" width="1100" height="608" alt="" loading="lazy">
+                  <img src="img/projects/plane-feature-effects.webp" width="1100" height="608" alt="" loading="lazy">
+                  <img src="img/projects/plane-prediction-explanations.webp" width="1100" height="607" alt="" loading="lazy">
+                </div>
+                <div class="tile__set" aria-hidden="true">
+                  <img src="img/projects/plane-card-sort.webp" width="1100" height="607" alt="" loading="lazy">
+                  <img src="img/projects/plane-gas-plume.webp" width="1100" height="608" alt="" loading="lazy">
+                  <img src="img/projects/plane-feature-effects.webp" width="1100" height="608" alt="" loading="lazy">
+                  <img src="img/projects/plane-prediction-explanations.webp" width="1100" height="607" alt="" loading="lazy">
+                </div>
+            </div></div>
+            <div class="tile__col"><div class="tile__track">
+                <div class="tile__set">
+                  <img src="img/projects/plane-confusion-matrix.webp" width="1100" height="608" alt="" loading="lazy">
+                  <img src="img/projects/plane-model-comparison.webp" width="1100" height="608" alt="" loading="lazy">
+                  <img src="img/projects/plane-ui-copy.webp" width="970" height="536" alt="" loading="lazy">
+                  <img src="img/projects/plane-rapidminer.webp" width="1100" height="608" alt="" loading="lazy">
+                </div>
+                <div class="tile__set" aria-hidden="true">
+                  <img src="img/projects/plane-confusion-matrix.webp" width="1100" height="608" alt="" loading="lazy">
+                  <img src="img/projects/plane-model-comparison.webp" width="1100" height="608" alt="" loading="lazy">
+                  <img src="img/projects/plane-ui-copy.webp" width="970" height="536" alt="" loading="lazy">
+                  <img src="img/projects/plane-rapidminer.webp" width="1100" height="608" alt="" loading="lazy">
+                </div>
+            </div></div>
           </div>
         </div>
         <div class="tile__body">
           <h3 class="tile__title">Work Portfolio</h3>
-          <p class="tile__text">Over 12 years of AI and enterprise software projects. Email me to get access.</p>
-          <a class="btn btn--solid btn--block" href="https://portfolio.brettrowley.me/">View the portfolio <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <p class="tile__text">Let me show you some of my work on AI and enterprise software, featuring data visualization, user research, and AI-assisted coding.</p>
+          <p class="tile__note"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Private – contact me for password</p>
+          <a class="btn btn--solid btn--block" href="https://portfolio.brettrowley.me/">Open portfolio <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
     </div>
@@ -183,30 +219,56 @@
       }));
     });
 
-    // Looping project videos: they only play while on screen, and never
-    // for visitors who ask for reduced motion (they see the poster).
-    // Without JS the poster shows, since the videos have no autoplay.
-    const loops = document.querySelectorAll("video[data-loop]");
-    if (!loops.length || !("IntersectionObserver" in window)) return;
-
+    // Tile motion: the project videos and the portfolio tile's drifting
+    // columns. "Play animations" switches both. It starts on, or off for
+    // visitors who ask for reduced motion, and remembers a visitor's own
+    // choice. Videos only play while on screen. Without JS nothing moves:
+    // the posters show and the plane stays still.
+    const projects = document.getElementById("projects");
+    const toggle = document.getElementById("tile-motion");
+    const loops = [...document.querySelectorAll("video[data-loop]")];
     const onScreen = new Set();
+    const stored = () => { try { return localStorage.getItem("tile-motion"); } catch { return null; } };
+    let playing = stored() ? stored() === "on" : !reduceMotion.matches;
+
     const sync = video => {
-      if (onScreen.has(video) && !reduceMotion.matches) video.play().catch(() => {});
+      if (playing && onScreen.has(video)) video.play().catch(() => {});
       else video.pause();
     };
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) onScreen.add(entry.target);
-        else onScreen.delete(entry.target);
-        sync(entry.target);
-      }
-    }, { rootMargin: "200px 0px" });
+    const apply = () => {
+      toggle.setAttribute("aria-checked", String(playing));
+      projects.classList.toggle("is-playing", playing);
+      loops.forEach(sync);
+    };
 
-    loops.forEach(video => {
-      video.muted = true; // some browsers only autoplay when muted is set as a property
-      observer.observe(video);
+    toggle.addEventListener("click", () => {
+      playing = !playing;
+      try { localStorage.setItem("tile-motion", playing ? "on" : "off"); } catch {}
+      apply();
     });
-    reduceMotion.addEventListener("change", () => loops.forEach(sync));
+    // Follow the system setting while the visitor hasn't chosen.
+    reduceMotion.addEventListener("change", () => {
+      if (!stored()) { playing = !reduceMotion.matches; apply(); }
+    });
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) onScreen.add(entry.target);
+          else onScreen.delete(entry.target);
+          sync(entry.target);
+        }
+      }, { rootMargin: "200px 0px" });
+      loops.forEach(video => {
+        video.muted = true; // some browsers only autoplay when muted is set as a property
+        observer.observe(video);
+      });
+    } else {
+      loops.forEach(video => onScreen.add(video));
+    }
+
+    toggle.closest(".tiles-bar").hidden = false;
+    apply();
   })();
 </script>
 
