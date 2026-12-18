@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   brettrowley.me — design tokens  ·  v0.2 (2026-11-21)
+   brettrowley.me — design tokens  ·  v0.4 (2026-12-17)
 
    THE MASTER COPY. This file is served at https://brettrowley.me/tokens.css
    and is linked by every site on the domain:
@@ -16,6 +16,7 @@
   /* Colour: core ----------------------------------------------------- */
   --brand: #31319e;            /* deep indigo: text, labels, links, buttons, focus */
   --accent: #9092e2;           /* lavender: decorative only, never text on light bg (2:1) */
+  --accent-warm: #e2a46c;      /* warm counterpoint: CTA aside, annotations. One per screen; --brand text on it (4.7:1), never white */
   --tertiary: #d3d4ec;         /* quiet rules, borders, timeline rail, text on brand */
 
   --surface: #ffffff;
@@ -31,9 +32,9 @@
   --bg-gradient: linear-gradient(172deg, var(--bg-1) 0%, var(--bg-2) 45%, var(--bg-3) 100%);
 
   /* Colour: supporting ------------------------------------------------ */
-  --orange: #e2a46c;
+  --orange: var(--accent-warm); /* older name, kept so nothing breaks */
   --green: #7fc6a2;
-  --annotation: var(--orange); /* numbered markers on screenshots (dark numerals) */
+  --annotation: var(--accent-warm); /* numbered markers on screenshots (dark numerals) */
   --positive: var(--green);    /* badges: use --text on it, not white */
   --positive-bg: #eefff8;
   --negative-bg: #fcf1f1;
@@ -61,6 +62,25 @@
 
   --tracking-label: 0.07em;
   --tracking-display: -0.015em;
+
+  /* Type: styles ------------------------------------------------------
+     Named styles, each a `font` shorthand (weight size/leading family),
+     taken from the portfolio's tokens (v0.4.1). Use as
+     `font: var(--type-…)`. Display (Zalando) is page-level voice;
+     reading (Plex) is everything inside cards plus body copy.
+     --type-meta also needs text-transform: uppercase and
+     letter-spacing: var(--tracking-label). */
+  --type-display-xl: 800 clamp(2.5rem, 9vw, 3.75rem)/1 var(--font-display);       /* name */
+  --type-display-lg: 800 clamp(1.75rem, 4.2vw, 2.5rem)/1.1 var(--font-display);   /* section headings, contact heading */
+  --type-quote:      300 clamp(1.25rem, 2.6vw, 1.75rem)/1.3 var(--font-display);  /* testimonial quotes */
+  --type-button:     700 0.9375rem/1.2 var(--font-display);                       /* every button */
+  --type-title-lg:   700 clamp(1.25rem, 2.2vw, 1.375rem)/1.2 var(--font-body);    /* large tile titles */
+  --type-title:      700 1rem/1.3 var(--font-body);                               /* tile titles */
+  --type-lead:       400 clamp(1.0625rem, 1.8vw, 1.25rem)/1.45 var(--font-body); /* section intros */
+  --type-body:       400 1rem/1.5 var(--font-body);                               /* body, intros, project text */
+  --type-small:      400 0.875rem/1.4 var(--font-body);                           /* tile text, timeline */
+  --type-small-strong: 700 0.875rem/1.4 var(--font-body);                         /* timeline titles, attribution names */
+  --type-meta:       700 0.75rem/1.4 var(--font-body);                            /* UPPERCASE dates, years */
 
   /* Spacing ----------------------------------------------------------- */
   --space-2xs: 0.25rem;   /* 4 */

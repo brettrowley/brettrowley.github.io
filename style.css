@@ -1,101 +1,141 @@
 /* ------------------------------------------------------------------
-   brettrowley.me — hub page
-   Colours, fonts, spacing and motion values come from tokens.css (the
-   master copy for every site on brettrowley.me), linked before this
-   file. The base rules at the top (body, links, focus) are also used by
-   portfolio/index.html, so change them with that page in mind.
+   brettrowley.me — hub page  ·  hub-experiment (cut-down gallery)
+   Colours, fonts and type styles come from tokens.css (the master copy
+   for every site on brettrowley.me), linked before this file.
+   Layout and components are carried over from the portfolio repo
+   (intro.css, site.css, gallery.css) and trimmed to what this page uses:
+   intro collage + resume card, one pull quote, project tiles, contact box.
    ------------------------------------------------------------------ */
 
+:root {
+  /* Page-only values (not yet tokens) */
+  --card-border: rgb(49 49 158 / 0.10);
+  --gutter: clamp(16px, 4vw, 24px);
+  --gap: 30px;                              /* between cards */
+  /* Faint white grain (feTurbulence, ~4%), layered over large gradient
+     fills to break up banding. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { background: var(--bg-2); }
+html {
+  background: var(--bg-2);
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: var(--font);
-  font-optical-sizing: auto;
-  color: var(--brand);
   background: var(--bg-gradient);
+  color: var(--text);
+  font: var(--type-body);
   -webkit-font-smoothing: antialiased;
+  padding: 40px 0 0;   /* the quote panel ends the page, flush to the bottom */
+  overflow-x: clip;    /* full-bleed quote panel never causes sideways scroll */
 }
 
-img { display: block; max-width: 100%; height: auto; }
+img, video { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p, figure, blockquote, ol, ul { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
 
-a { color: inherit; text-decoration: none; }
-
-/* Brand, not accent: the outline needs 3:1 contrast with the background
-   (accent is only ~2:1) */
-a:focus-visible {
+a {
+  color: var(--brand);
+  text-decoration-thickness: max(1.5px, 0.065em);
+  text-underline-offset: 0.17em;
+}
+/* Brand, not accent: the outline needs 3:1 contrast with the background */
+:focus-visible {
   outline: 3px solid var(--brand);
   outline-offset: 4px;
-  border-radius: 6px;
+  border-radius: var(--radius-focus);
 }
 
-/* ------------------------------------------------------------------
-   Layout
-   Desktop: two columns, centred on the screen.
-     [ collage ] [ name + professional links ]
-                 [ personal projects         ]
-   The collage is centred against the first row only, so Personal
-   projects hangs below it. Sizes use cqi (1% of .home__inner's width),
-   so the whole composition scales as one piece.
-   ------------------------------------------------------------------ */
-
-.home {
-  --pad-block: clamp(2rem, 8svh, 5rem);
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: var(--pad-block) 1.5rem;
-  display: grid;
-  place-items: center;
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-.home__inner {
-  /* Capped at 68.5rem (1096px) wide, and by height so it fits on short
-     laptop screens: the composition is ~0.46x as tall as it is wide,
-     hence x2.15. Never narrower than 40rem on desktop. */
-  width: min(100%, 68.5rem, max(40rem, (100svh - 2 * var(--pad-block)) * 2.15));
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas:
-    "collage intro"
-    ".       projects";
-  column-gap: 6%;   /* not cqi: an element's own cqi refers to its parent container */
-  align-items: center;
+.icon {
+  width: 18px; height: 18px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
 }
 
-.collage  { grid-area: collage; }
-.intro    { grid-area: intro; }
-.projects { grid-area: projects; align-self: start; }
+/* ---------- widths ---------- */
+.wrap         { width: min(100% - 2 * var(--gutter), 1080px); margin-inline: auto; }
+.wrap--narrow { width: min(100% - 2 * var(--gutter), 800px); }
 
-/* Collage: four cards in a loose 2x2, headshot on top -------------- */
+/* ---------- buttons ----------
+   One button. Every button is an outline in its --btn-ink colour; on
+   hover it fills with that colour and the text takes --btn-ground (the
+   surface it sits on). The icon nudges the way it points: arrows go
+   right (same site), external links go up-right.
+   Variants set colours only, never size, font or behaviour. */
+.btn {
+  --btn-ink: var(--brand);
+  --btn-ground: #fff;
+  --btn-rest: transparent;            /* fill at rest */
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px;                   /* tap target */
+  padding: 8px 18px;
+  border: 2px solid var(--btn-ink);
+  border-radius: var(--radius-md);
+  background: var(--btn-rest);
+  color: var(--btn-ink);
+  font: var(--type-button);
+  text-decoration: none;
+}
+.btn--block { width: 100%; }
+.btn--brand { --btn-ink: var(--brand); --btn-ground: #fff; --btn-rest: rgb(255 255 255 / 0.5); }
+/* Solid: filled at rest, for the one call to action that has to stand out
+   from the outline buttons next to it. On hover it swaps to the outline. */
+.btn--solid { --btn-ink: var(--brand); --btn-ground: #fff; --btn-rest: var(--brand); color: #fff; }
 
+@media (hover: hover) {
+  .btn { transition: background-color var(--dur-fast), color var(--dur-fast); }
+  .btn:hover { background: var(--btn-ink); color: var(--btn-ground); }
+  .btn--solid:hover { background: #fff; color: var(--brand); }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn .icon { transition: transform var(--dur-fast) var(--ease-out); }
+    .btn:hover .icon--arrow    { transform: translateX(3px); }
+    .btn:hover .icon--external { transform: translate(2px, -2px); }
+  }
+}
+
+/* Meta label: the one uppercase style (dates, years). */
+.timeline__label {
+  font: var(--type-meta);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* =====================================================================
+   Intro: collage over a frosted card holding the resume timeline
+   ===================================================================== */
+.intro {
+  width: min(100% - 2 * var(--gutter), 800px);
+  margin-inline: auto;
+}
+
+/* Collage: four cards in a loose 2x2, headshot on top */
 .collage {
   position: relative;
-  width: 100%;
+  z-index: 1;
+  width: min(450px, 100%);
   aspect-ratio: 730 / 520;
-  translate: 0 -0.85cqi;   /* sits slightly above the name block's centre */
+  margin: 0 auto -24px;      /* bottom row overlaps the card's top edge */
 }
-
 /* --r is each card's resting tilt; the entrance animation (see Motion)
-   multiplies it for a bigger spin in. Stacking follows source order:
-   research, code, design, production, then the headshot. */
+   starts from a steeper version of it. */
 .illo { position: absolute; rotate: var(--r); }
-
 .illo--research   { left: 12.6%; top: 0;     width: 32.2%; --r: 1.5deg; }
 .illo--code       { left: 43.4%; top: 7.9%;  width: 56.6%; --r: -1.1deg; }
 .illo--design     { left: 0.4%;  top: 54%;   width: 46.6%; --r: -2.9deg; }
 .illo--production { left: 47.5%; top: 54.2%; width: 50%;   --r: 1deg; }
 
-.headshot {
-  position: absolute;
-  left: 31.2%;
-  top: 29%;
-  width: 33.4%;
-}
-
+.headshot { position: absolute; left: 31.2%; top: 29%; width: 33.4%; }
 /* Lavender ring around the photo: a slightly larger disc behind it */
 .headshot::before {
   content: "";
@@ -104,7 +144,6 @@ a:focus-visible {
   border-radius: 50%;
   background: var(--accent);
 }
-
 .headshot img {
   position: relative;
   width: 100%;
@@ -113,167 +152,238 @@ a:focus-visible {
   border-radius: 50%;
 }
 
-/* Type ---------------------------------------------------------------- */
+.intro__card {
+  --lead: 154px;            /* label column + rail: body text starts here */
+  padding: 40px 40px 32px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.38));
+  border: 1px solid rgb(255 255 255 / 0.55);
+  text-align: center;
+}
+.intro__name {
+  font: var(--type-display-xl);
+  letter-spacing: var(--tracking-display);
+  color: var(--brand);
+}
+.intro__lede { font: var(--type-body); margin-top: 10px; }
 
-.name {
-  margin: 0;
-  font-size: 9.17cqi;
-  font-weight: 800;
-  line-height: 0.82;
-  letter-spacing: -0.015em;
+/* Timeline */
+.timeline { margin-top: 32px; text-align: left; }
+.timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--lead) 1fr;
+  padding-bottom: 22px;
+}
+.timeline__item--dashed { padding-bottom: 52px; }
+.timeline__item--last { padding-bottom: 0; }
+.timeline__label {
+  color: var(--text-muted);
+  text-align: right;
+  padding-right: 32px;
+  padding-top: 2px;            /* centres the 12px line on the 14px title line */
+}
+.timeline__item::before {           /* dot */
+  content: "";
+  position: absolute;
+  left: calc(var(--lead) - 22px); top: 6px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface-tint), 0 0 0 3.5px var(--accent);
+  z-index: 1;
+}
+/* "What's next" dot: a soft glow behind it that pulses slowly.
+   Steady glow for visitors who ask for reduced motion. */
+.timeline__item--last::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--lead) - 22px); top: 6px;
+  width: 10px; height: 10px; border-radius: 50%;
+  box-shadow: 0 0 0px 6px rgb(144 146 226 / 0.6);
+}
+.timeline__item:not(.timeline__item--last)::after {   /* rail */
+  content: "";
+  position: absolute;
+  left: calc(var(--lead) - 18.5px); top: 11px; bottom: -6px;
+  width: 3px;
+  background: var(--accent);
+}
+.timeline__item--dashed::after {
+  background: repeating-linear-gradient(180deg, var(--accent) 0 4px, transparent 4px 9px) !important;
+}
+.timeline__body { grid-column: 2; }
+.timeline__title { font: var(--type-small-strong); }
+.timeline__body p { font: var(--type-small); }
+
+.dot-links { display: flex; flex-wrap: wrap; gap: 4px 0; font: var(--type-body); }
+.dot-links li + li::before { content: "•"; margin-inline: 10px; color: var(--text); }
+
+@media (max-width: 600px) {
+  .intro__card { --lead: 26px; padding: 36px 20px 24px; }
+
+  .timeline__label { grid-column: 2; grid-row: 1; text-align: left; padding: 0; }
+  .timeline__body { grid-column: 2; }
+  .timeline__item::before { left: 0; top: 5px; }
+  .timeline__item:not(.timeline__item--last)::after { left: 3.5px; top: 10px; }
+  .timeline__item--last::after { left: 0; top: 5px; }
+  .timeline__item--dashed { padding-bottom: 32px; }
+
+  .dot-links { display: grid; justify-content: start; gap: 6px; }  /* one link per line */
+  .dot-links li + li::before { content: none; }
 }
 
-/* Small uppercase section labels. The source text is sentence case so
-   screen readers say the words rather than spelling them out. */
-.label {
-  margin: 0;
-  font-family: var(--font-label);
-  font-size: max(0.8125rem, 1.62cqi);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+/* =====================================================================
+   Pull quote: full-bleed brand panel with slanted edges
+   The panel sets its own --slant-top / --slant-bottom in the markup
+   (signed angles, positive rises to the right).
+   ===================================================================== */
+.pull-quote {
+  --rise-t: calc(100vw * tan(var(--slant-top, 0deg)));
+  --rise-b: calc(100vw * tan(var(--slant-bottom, 0deg)));
+  --pad: clamp(48px, 7vw, 96px);
+  /* Last thing on the page: room above, flush to the bottom. */
+  margin-block: clamp(48px, 7vw, 96px) 0;
+  /* Barely-there depth: a lavender glow at --glow-x/--glow-y and a deeper
+     indigo in the opposite corner, over the flat brand fill, plus grain.
+     Keep the glow at or under 16% lavender so white text stays at AA. */
+  --glow-x: 12%;
+  --glow-y: 15%;
+  background-color: var(--brand);
+  background-image:
+    var(--grain),
+    radial-gradient(ellipse 70% 120% at var(--glow-x) var(--glow-y), rgb(144 146 226 / 0.16), rgb(144 146 226 / 0) 70%),
+    radial-gradient(ellipse 60% 110% at calc(100% - var(--glow-x)) calc(100% - var(--glow-y)), rgb(22 20 88 / 0.40), rgb(22 20 88 / 0) 70%);
+  color: #fff;
+  padding-block: var(--pad);                 /* fallback without tan() */
+  /* Pad by the rise so the quote centres in the visible band.
+     max(x, -1 * x) is abs() for older browsers. */
+  padding-block:
+    calc(max(var(--rise-t), -1 * var(--rise-t)) + var(--pad))
+    calc(max(var(--rise-b), -1 * var(--rise-b)) + var(--pad));
+  clip-path: polygon(
+    0 max(0px, var(--rise-t)),
+    100% max(0px, -1 * var(--rise-t)),
+    100% calc(100% - max(0px, var(--rise-b))),
+    0 calc(100% - max(0px, -1 * var(--rise-b)))
+  );
+}
+/* Light weight: at this size the heavier cuts shout. */
+.pull-quote__list { display: grid; gap: clamp(40px, 6vw, 64px); }
+.pull-quote blockquote { font: var(--type-quote); }
+.pull-quote blockquote p::before { content: "\201C"; }
+.pull-quote blockquote p::after  { content: "\201D"; }
+.pull-quote__who {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 14px;
+  width: fit-content;
+  max-width: 100%;
+  padding-right: 24px;
+  border-radius: var(--radius-pill);
+  /* Flat white tint hugging the avatar and text: white text stays ≥ 5.3 : 1 */
+  background: rgb(255 255 255 / 0.17);
+  font: var(--type-small);
+}
+.pull-quote__who img { width: 46px; height: 46px; border-radius: 50%; flex: none; }
+.pull-quote__who strong { font-weight: 700; }
+
+/* =====================================================================
+   Projects: three tiles in a row, stacked on narrower screens
+   ===================================================================== */
+.section--projects { margin-top: clamp(48px, 7vw, 96px); }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+@media (max-width: 900px) {
+  .tiles { grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 560px; }
 }
 
-.intro .label { margin-top: 2.55cqi; }
-
-/* Underlined text links. inline-block so the hover nudge can move them
-   (inline text can't be translated). */
-.links,
-.project-list {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+.tile {
+  display: flex; flex-direction: column;
+  background: var(--surface-tint);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
-
-.links a,
-.project-list a {
-  display: inline-block;
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-thickness: max(1.5px, 0.065em);
-  text-underline-offset: 0.17em;
-  transition: translate 0.2s ease;
+.tile__media {
+  position: relative;
+  aspect-ratio: 960 / 528;    /* the videos' own frame: no crop */
+  overflow: hidden;
+  background: #F2F3F8;
+  border-bottom: 1px solid var(--card-border);
 }
-
-.links {
-  margin-top: 0.4cqi;
+.tile__media > img, .tile__media > video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
 }
+.tile__body { flex: 1; display: flex; flex-direction: column; padding: 16px 20px 20px; }
+.tile__title { font: var(--type-title); }
+.tile__text { margin: 6px 0 20px; font: var(--type-small); }
+.tile .btn { margin-top: auto; }   /* buttons line up across a row */
 
-.links a {
-  font-size: max(1.25rem, 3.0cqi);
-  line-height: 1.7;
-  letter-spacing: 0.005em;
+/* Plane: several screens on one tilted plane, the same recipe as the
+   portfolio's Predictive AI tile. Perspective is in cqw so the tilt looks
+   the same at every tile width. Children can be <img> or a placeholder. */
+.tile__media--plane {
+  container-type: inline-size;
+  perspective: 120cqw;
+  background:
+    radial-gradient(ellipse 80% 90% at 8% 0%, rgb(144 146 226 / 0.30), transparent 70%),
+    #191B1E;
 }
-
-.projects { margin-top: 5.3cqi; }
-
-.project-list {
-  list-style: none;
-  margin: 1.15cqi 0 0;
-  padding: 0;
+.tile__plane {
+  position: absolute; left: 50%; top: 50%;
+  width: 100%;   /* narrower than the portfolio's 135%: this tile is short, so the dark ground has to show for the tilt to read */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3%;
+  transform: translate(-50%, -50%) translate(4%, -2%) rotateX(38deg) rotateZ(-16deg);
 }
-
-.project-list a {
-  font-size: max(1rem, 1.62cqi);
-  line-height: 1.5;
+.tile__plane > * {
+  display: block;
+  width: 100%; height: auto;
+  aspect-ratio: 652 / 360;
+  object-fit: cover; object-position: left top;
+  border-radius: 8px;
+  box-shadow: 0 20px 40px -16px rgb(0 0 0 / 0.6);
 }
-
-/* ------------------------------------------------------------------
-   Mobile: one column — collage, name, links, projects. Sizes use cqi
-   of the column, which is never wider than 28rem.
-   ------------------------------------------------------------------ */
-
-@media (max-width: 700px) {
-  .home {
-    display: block;
-    padding: 3rem 2.25rem 4rem;
-  }
-
-  .home__inner {
-    width: min(100%, 28rem);
-    margin: 0 auto;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "collage"
-      "intro"
-      "projects";
-  }
-
-  .collage { translate: none; }
-
-  .intro { margin-top: 12.9cqi; }
-
-  .name {
-    font-size: 18.8cqi;
-    line-height: 0.84;
-  }
-
-  .label { font-size: max(0.75rem, 3.9cqi); }
-
-  .intro .label { margin-top: 9.45cqi; }
-
-  .links { margin-top: 0; }
-
-  /* Tall lines keep each link at least 44px high to tap */
-  .links a {
-    font-size: 6.5cqi;
-    line-height: 2.5;
-  }
-
-  .projects { margin-top: 14.8cqi; }
-
-  .project-list { margin-top: 1.45cqi; }
-
-  .project-list a {
-    font-size: max(0.875rem, 4.3cqi);
-    line-height: 2;
-    /* Grow the tap area to 44px without moving anything */
-    padding-block: 0.5rem;
-    margin-block: -0.5rem;
-  }
+.tile__plane > :nth-child(even) { margin-top: 18%; }
+/* Stand-in screen until real screenshots arrive: a title bar, a side
+   rail and a few content blocks, drawn with gradients. */
+.tile__placeholder {
+  background:
+    linear-gradient(#e4e5f3 0 0) 6% 8% / 40% 7% no-repeat,
+    linear-gradient(#dfe0f0 0 0) 6% 22% / 18% 70% no-repeat,
+    linear-gradient(var(--accent) 0 0) 30% 22% / 64% 34% no-repeat,
+    linear-gradient(#e9eaf5 0 0) 30% 86% / 30% 26% no-repeat,
+    linear-gradient(#e9eaf5 0 0) 94% 86% / 30% 26% no-repeat,
+    #fbfbfe;
 }
+.tile__placeholder:nth-child(2) { --accent: #c9cbf0; }
+.tile__placeholder:nth-child(3) { --accent: #31319e; }
+.tile__placeholder:nth-child(4) { --accent: #e2a46c; }
 
-/* ------------------------------------------------------------------
-   Hover nudge, only for devices with a real pointer (on touch screens
-   :hover "sticks" after a tap).
-   ------------------------------------------------------------------ */
-
-@media (hover: hover) {
-  .links a:hover,
-  .project-list a:hover { translate: 4px 0; }
-}
-
-/* Reduced motion: the nudge still applies, but instantly */
-@media (prefers-reduced-motion: reduce) {
-  .links a, .project-list a { transition: none; }
-}
-
-/* ------------------------------------------------------------------
+/* =====================================================================
    Motion
-   Screen only (printing always shows the finished page), and only when
-   the visitor hasn't asked for reduced motion. The hidden
-   "before" states only apply under html.js (set in <head>), so with
-   JavaScript off everything simply shows. Every entrance uses
-   fill-mode "backwards": once it ends, the normal styles above take back
-   over, so the hover nudge keeps working.
+   Screen only, and only when the visitor hasn't asked for reduced
+   motion. The hidden "before" states only apply under html.js (set in
+   <head>), so with JavaScript off everything simply shows.
 
    On load:
      0.00s  illustration cards deal in, 90ms apart, as soon as all four
             images have decoded (at most 1.2s wait; any image still
             loading deals in by itself when it arrives)
      0.35s  headshot pops in, then the lavender ring grows out from behind it
-     0.45s  name, line by line
-     0.65s  "Professional links" label, then the links slide in
-     ~1.0s  "Personal projects" label and links slide in (or on scroll,
-            if they start off screen)
-   Then the illustration cards drift slowly, each on its own rhythm.
-   ------------------------------------------------------------------ */
-
+   Then the illustration cards drift slowly, each on its own rhythm,
+   and the timeline's last dot pulses.
+   ===================================================================== */
 @media screen and (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 
-  /* Illustration: dealt onto the table, then drifting ------------------ */
-
+  /* Illustration: dealt onto the table, then drifting */
   html.js .illo:not(.is-in) { opacity: 0; }
 
   .illo.is-in {
@@ -295,45 +405,20 @@ a:focus-visible {
     to { translate: 0 var(--drift-y); }
   }
 
-  /* Headshot: photo pops in, ring grows out from behind it ------------- */
-
+  /* Headshot: photo pops in, ring grows out from behind it */
   html.js .headshot img {
     animation: pop-in 0.6s var(--ease-back) 0.35s backwards;
   }
   html.js .headshot::before {
     animation: ring-out 0.5s var(--ease-out) 0.75s backwards;
   }
-
   @keyframes pop-in   { from { opacity: 0; scale: 0.6; } }
   @keyframes ring-out { from { opacity: 0; scale: 0.9; } }   /* starts tucked behind the photo */
 
-  /* Name, one line at a time ------------------------------------------ */
-
-  html.js .name__line {
-    display: inline-block;
-    animation: rise-in 0.6s var(--ease-out) 0.45s backwards;
-  }
-  html.js .name__line:last-of-type { animation-delay: 0.55s; }
-
-  @keyframes rise-in { from { opacity: 0; translate: 0 0.35em; } }
-
-  /* Professional links: label, then each link slides in -------------- */
-
-  html.js .intro .label  { animation: slide-in 0.5s var(--ease-out) 0.65s backwards; }
-  html.js .links a       { animation: slide-in 0.5s var(--ease-out) 0.72s backwards; }
-  html.js .links a:nth-child(2) { animation-delay: 0.8s; }
-  html.js .links a:nth-child(3) { animation-delay: 0.88s; }
-
-  @keyframes slide-in { from { opacity: 0; translate: -1.5rem 0; } }
-
-  /* Personal projects: same slide, timed by the reveal script --------- */
-
-  html.js [data-reveal]:not(.is-visible) { opacity: 0; }
-
-  html.js .projects.is-visible .label {
-    animation: slide-in 0.5s var(--ease-out) var(--reveal-delay) backwards;
-  }
-  html.js .projects.is-visible li {
-    animation: slide-in 0.5s var(--ease-out) calc(var(--reveal-delay) + 80ms) backwards;
+  /* Timeline: "what's next" dot blinks */
+  .timeline__item--last::after { animation: dot-blink 1.6s ease-in-out infinite; }
+  @keyframes dot-blink {
+    0%, 100% { opacity: 0.15; scale: 0.7; }
+    50%      { opacity: 1;    scale: 1.25; }
   }
 }

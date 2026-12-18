@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Brett Rowley</title>
-  <meta name="description" content="Brett Rowley: resume and personal side projects.">
+  <meta name="description" content="Brett Rowley, principal product designer: resume, personal projects, and access to the full portfolio.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Zalando+Sans+SemiExpanded:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
@@ -21,91 +21,194 @@
 </head>
 <body>
 
-  <main class="home">
-    <div class="home__inner">
+<!-- Icons (Lucide-style outlines), reused with <use>. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  </defs>
+</svg>
 
-      <!-- Decorative collage from the LinkedIn banner, with the headshot in the middle.
-           Empty alts: the name is the next thing read, so "Brett Rowley" twice adds nothing. -->
-      <div class="collage" aria-hidden="true">
-        <img class="illo illo--research"   src="img/illustration/01-research.webp"   alt="" width="560"  height="681">
-        <img class="illo illo--code"       src="img/illustration/03-code.webp"       alt="" width="1000" height="648">
-        <img class="illo illo--design"     src="img/illustration/02-design.webp"     alt="" width="1000" height="648">
-        <img class="illo illo--production" src="img/illustration/04-production.webp" alt="" width="1000" height="648">
-        <div class="headshot">
-          <img src="img/Cleaned_Headshot.png" alt="" width="336" height="336">
-        </div>
+<main>
+
+  <!-- ===================== Intro: collage + resume card ===================== -->
+  <header class="intro" id="about">
+    <!-- Decorative collage from the LinkedIn banner, with the headshot in the middle.
+         Empty alts: the name is the next thing read, so "Brett Rowley" twice adds nothing. -->
+    <div class="collage" aria-hidden="true">
+      <img class="illo illo--research"   src="img/illustration/01-research.webp"   alt="" width="560"  height="681">
+      <img class="illo illo--code"       src="img/illustration/03-code.webp"       alt="" width="1000" height="648">
+      <img class="illo illo--design"     src="img/illustration/02-design.webp"     alt="" width="1000" height="648">
+      <img class="illo illo--production" src="img/illustration/04-production.webp" alt="" width="1000" height="648">
+      <div class="headshot">
+        <img src="img/Cleaned_Headshot.png" alt="" width="336" height="336">
       </div>
-
-      <header class="intro">
-        <!-- The space before <br> makes screen readers say "Brett Rowley", not "BrettRowley" -->
-        <h1 class="name"><span class="name__line">Brett</span> <br><span class="name__line">Rowley</span></h1>
-
-        <h2 class="label" id="links-heading">Professional links</h2>
-        <nav class="links" aria-labelledby="links-heading">
-          <a href="https://www.linkedin.com/in/brett-rowley-boston/">LinkedIn</a>
-          <a href="resume/brett-rowley-resume.pdf">Resume</a>
-          <!-- Placeholder page lives at portfolio/ in this repo until the "portfolio" repo exists -->
-          <a href="portfolio/">Portfolio</a>
-        </nav>
-      </header>
-
-      <section class="projects" aria-labelledby="projects-heading" data-reveal>
-        <h2 class="label" id="projects-heading">Personal projects</h2>
-        <!-- One line per project repo. Later this becomes a loop over _data/projects.yml -->
-        <ul class="project-list">
-          <li><a href="caligari-title-cards/">Dr. Caligari Title Card Generator</a></li>
-        </ul>
-        <ul class="project-list">
-          <li><a href="animated-modernism/">Animated Modernist Paintings</a></li>
-        </ul>
-      </section>
-
     </div>
-  </main>
 
-  <script>
-    // Motion timing only; the animations themselves live in style.css ("Motion").
-    (() => {
-      // Deal the illustration cards in as a set once all four images have
-      // decoded, waiting at most 1.2s. A card whose image is still loading
-      // then deals in by itself when it arrives, rather than popping in.
-      const cards = [...document.querySelectorAll(".illo")];
-      const loaded = cards.map(img =>
-        Promise.resolve(img.decode && img.decode()).catch(() => {}));
-      Promise.race([
-        Promise.all(loaded),
-        new Promise(done => setTimeout(done, 1200)),
-      ]).then(() => {
-        const start = performance.now();
-        cards.forEach((img, i) => loaded[i].then(() => {
-          if (performance.now() - start > 50) img.style.setProperty("--in-delay", "0ms");
-          img.classList.add("is-in");
-        }));
-      });
+    <div class="intro__card">
+      <h1 class="intro__name">Brett Rowley</h1>
+      <p class="intro__lede">Principal product designer with over 12 years of experience in AI and enterprise software.</p>
 
-      // Reveal [data-reveal] elements as they scroll into view. Anything
-      // already on screen at load waits until the hero sequence is mostly
-      // done (~1s after the first paint, when the CSS animations start);
-      // items arriving together stagger 90ms apart.
-      const reveal = (el, delay) => {
-        el.style.setProperty("--reveal-delay", delay + "ms");
-        el.classList.add("is-visible");
-      };
-      const items = document.querySelectorAll("[data-reveal]");
-      if (!("IntersectionObserver" in window)) return items.forEach(el => reveal(el, 0));
+      <ol class="timeline">
+        <li class="timeline__item">
+          <span class="timeline__label">2010–2014</span>
+          <div class="timeline__body">
+            <h2 class="timeline__title">Olin College of Engineering</h2>
+            <p>Engineering degree focused on product design, with hands-on work in mechanical prototyping and medical devices.</p>
+          </div>
+        </li>
+        <li class="timeline__item">
+          <span class="timeline__label">2014–2017</span>
+          <div class="timeline__body">
+            <h2 class="timeline__title">RapidMiner</h2>
+            <p>Data science startup behind an open-source visual tool for building predictive models without code.</p>
+          </div>
+        </li>
+        <li class="timeline__item timeline__item--dashed">
+          <span class="timeline__label">2017–2026</span>
+          <div class="timeline__body">
+            <h2 class="timeline__title">DataRobot</h2>
+            <p>Enterprise AI platform for building, deploying, and monitoring predictive models, and later AI agents and apps.</p>
+          </div>
+        </li>
+        <li class="timeline__item timeline__item--last">
+          <span class="timeline__label sr-only">Contact</span>
+          <div class="timeline__body">
+            <ul class="dot-links">
+              <li><a href="resume/brett-rowley-resume.pdf">Resume PDF</a></li>
+              <li><a href="https://www.linkedin.com/in/brett-rowley-boston/">LinkedIn</a></li>
+              <li><a href="mailto:jobs@brettrowley.me">jobs@brettrowley.me</a></li>
+            </ul>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </header>
 
-      let firstPaint;   // the observer's first callback comes right after it
-      const observer = new IntersectionObserver(entries => {
-        firstPaint ??= performance.now();
-        const wait = Math.max(0, 1000 - (performance.now() - firstPaint));
-        entries.filter(e => e.isIntersecting).forEach((e, i) => {
-          reveal(e.target, Math.round(wait + i * 90));
-          observer.unobserve(e.target);
-        });
-      });
-      items.forEach(el => observer.observe(el));
-    })();
-  </script>
+  <!-- ===================== Projects =====================
+       Two personal projects (each served at brettrowley.me/<repo>/) and the
+       way into the password-protected work portfolio, in one row. -->
+  <section class="section section--projects" id="projects" aria-labelledby="projects-h">
+    <h2 id="projects-h" class="sr-only">Projects</h2>
+
+    <div class="tiles wrap">
+      <article class="tile tile--project">
+        <div class="tile__media"><video src="video/modernism-loop.mp4" poster="img/projects/modernism-poster.webp" width="960" height="528" muted loop playsinline preload="none" data-loop role="img" aria-label="A Kandinsky-style circle painting drawing itself inside a gallery frame"></video></div>
+        <div class="tile__body">
+          <h3 class="tile__title">Animated Modernist Paintings</h3>
+          <p class="tile__text">Combining my love for modernist art and interest in motion design, I recreated a collection of paintings as animated SVGs using Claude Code.</p>
+          <a class="btn btn--brand btn--block" href="animated-modernism/">Visit the art gallery <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </article>
+
+      <article class="tile tile--project">
+        <div class="tile__media"><video src="video/caligari-loop.mp4" poster="img/projects/caligari-poster.webp" width="960" height="528" muted loop playsinline preload="none" data-loop role="img" aria-label="Title card generator showing “Das Cabinet des Dr. Caligari” in jagged green lettering as the background changes"></video></div>
+        <div class="tile__body">
+          <h3 class="tile__title">Dr. Caligari Title Card Generator</h3>
+          <p class="tile__text">Curious whether Claude could design a typeface, I built a web app for making title cards inspired by The Cabinet of Dr. Caligari (1920).</p>
+          <a class="btn btn--brand btn--block" href="caligari-title-cards/">Make your own title card <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </article>
+
+      <!-- Work portfolio: screens on one tilted plane, like the Predictive AI
+           tile in the portfolio. TODO: swap each placeholder <span> for an
+           <img src="img/projects/…" width height alt="" loading="lazy">;
+           .tile__plane styles both the same way. -->
+      <article class="tile tile--project">
+        <div class="tile__media tile__media--plane" aria-hidden="true">
+          <div class="tile__plane">
+            <span class="tile__placeholder"></span>
+            <span class="tile__placeholder"></span>
+            <span class="tile__placeholder"></span>
+            <span class="tile__placeholder"></span>
+          </div>
+        </div>
+        <div class="tile__body">
+          <h3 class="tile__title">Work Portfolio</h3>
+          <p class="tile__text">Over 12 years of AI and enterprise software projects. Email me to get access.</p>
+          <a class="btn btn--solid btn--block" href="https://portfolio.brettrowley.me/">View the portfolio <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== Quotes ===================== -->
+  <section class="pull-quote" aria-label="What colleagues say" style="--slant-top: 3deg">
+    <div class="pull-quote__list wrap wrap--narrow">
+      <figure>
+        <blockquote><p>He challenges assumptions, asks really good questions, and uses his understanding of design principles to make the original idea better.</p></blockquote>
+        <figcaption class="pull-quote__who">
+          <img src="img/avatar-mary-reagan.webp" width="100" height="100" alt="" loading="lazy">
+          <span><strong>Mary Reagan, PhD</strong>, Senior Product Manager, DataRobot</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <blockquote><p>I appreciated how he helped teams clarify their goals and turn complex workflows into clear, intuitive experiences.</p></blockquote>
+        <figcaption class="pull-quote__who">
+          <img src="img/avatar-sean-barclay.webp" width="100" height="100" alt="" loading="lazy">
+          <span><strong>Sean Barclay</strong>, Senior Director of Product Design and Research, DataRobot</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <blockquote><p>…an excellent communicator who brings clarity to discussions, collaborates seamlessly across teams, and does a great job bringing people along with his vision.</p></blockquote>
+        <figcaption class="pull-quote__who">
+          <img src="img/avatar-danna-naser.webp" width="100" height="100" alt="" loading="lazy">
+          <span><strong>Danna Naser</strong>, Senior Engineering Manager, DataRobot</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  (() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // Deal the illustration cards in as a set once all four images have
+    // decoded, waiting at most 1.2s. A card whose image is still loading
+    // then deals in by itself when it arrives, rather than popping in.
+    // (The animation itself is in style.css, "Motion".)
+    const cards = [...document.querySelectorAll(".illo")];
+    const loaded = cards.map(img =>
+      Promise.resolve(img.decode && img.decode()).catch(() => {}));
+    Promise.race([
+      Promise.all(loaded),
+      new Promise(done => setTimeout(done, 1200)),
+    ]).then(() => {
+      const start = performance.now();
+      cards.forEach((img, i) => loaded[i].then(() => {
+        if (performance.now() - start > 50) img.style.setProperty("--in-delay", "0ms");
+        img.classList.add("is-in");
+      }));
+    });
+
+    // Looping project videos: they only play while on screen, and never
+    // for visitors who ask for reduced motion (they see the poster).
+    // Without JS the poster shows, since the videos have no autoplay.
+    const loops = document.querySelectorAll("video[data-loop]");
+    if (!loops.length || !("IntersectionObserver" in window)) return;
+
+    const onScreen = new Set();
+    const sync = video => {
+      if (onScreen.has(video) && !reduceMotion.matches) video.play().catch(() => {});
+      else video.pause();
+    };
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) onScreen.add(entry.target);
+        else onScreen.delete(entry.target);
+        sync(entry.target);
+      }
+    }, { rootMargin: "200px 0px" });
+
+    loops.forEach(video => {
+      video.muted = true; // some browsers only autoplay when muted is set as a property
+      observer.observe(video);
+    });
+    reduceMotion.addEventListener("change", () => loops.forEach(sync));
+  })();
+</script>
 
 </body>
 </html>
