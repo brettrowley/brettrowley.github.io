@@ -215,7 +215,11 @@ a {
 .timeline__title { font: var(--type-small-strong); }
 .timeline__body p { font: var(--type-small); }
 
-.dot-links { display: flex; flex-wrap: wrap; gap: 4px 0; font: var(--type-body); font-weight: 700; }
+/* Kept in step with the portfolio gallery (gallery.css): bold links,
+   24 px targets, same spacing. */
+.dot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font: var(--type-body); font-weight: 700; }
+/* At least 24 px tall, the WCAG 2.2 minimum target size. */
+.dot-links a { display: inline-flex; align-items: center; min-height: 24px; }
 .dot-links li + li::before { content: "•"; margin-inline: 10px; color: var(--text); }
 
 @media (max-width: 600px) {
@@ -228,7 +232,7 @@ a {
   .timeline__item--last::after { left: 0; top: 5px; }
   .timeline__item--dashed { padding-bottom: 32px; }
 
-  .dot-links { display: grid; justify-content: start; gap: 6px; }  /* one link per line */
+  .dot-links { display: grid; justify-content: start; gap: 3px; }  /* one link per line; 3 px + 24 px links keeps the old spacing */
   .dot-links li + li::before { content: none; }
 }
 
