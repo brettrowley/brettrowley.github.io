@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gas plume rendering — deck.gl recreation</title>
+<link rel="icon" href="https://brettrowley.me/img/BR-favicon.svg" type="image/svg+xml">
+<!-- Only the weights the panel uses: Plex Sans 400 and 600, Zalando 800 for the title. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Zalando+Sans+SemiExpanded:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/plume-lab/plume-lab.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="deck-canvas" role="img" aria-label="3D map of a synthetic methane plume over an industrial site"></canvas>
+    <div id="loading">Loading deck.gl…</div>
+    <div class="badge">Recreation with synthetic data</div>
+    <div class="legend"><span>Methane (PPB) 0</span><canvas id="legend" width="320" height="24"></canvas><span>1,753</span></div>
+    <div class="view-tools">
+      <div class="hint"><span>Drag to pan ·</span> <span>Shift-drag to rotate and tilt ·</span> <span>Scroll to zoom</span></div>
+      <button id="reset-view" class="reset-view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3a5 5 0 1 1-4.9 6h1.6A3.5 3.5 0 1 0 8 4.5V7L4.5 3.75 8 .5z"/></svg>Reset view</button>
+    </div>
+    <div class="timeline" id="timeline">
+      <span class="tl-label">Simulation</span>
+      <button id="tl-prev" class="icon" title="Previous step" aria-label="Previous step"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+      <button id="tl-play" class="icon" title="Play" aria-label="Play"><svg viewBox="0 0 16 16"><path id="tl-play-icon" d="M4 2l10 6-10 6z"/></svg></button>
+      <button id="tl-next" class="icon" title="Next step" aria-label="Next step"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+      <input id="tl-step" type="range" min="0" max="29" step="1" value="0" aria-label="Simulation time step">
+      <span id="tl-time" class="tl-time">t +0 s</span>
+      <span id="tl-progress" class="tl-progress"></span>
+    </div>
+    <div id="gate" class="gate" hidden>
+      <div>
+        <p><b>Best on a laptop or desktop.</b> This interactive builds its simulation in your browser: a download of about 0.6 MB, then a few seconds of work and about 25 MB of memory for the simulation steps.</p>
+        <button id="gate-go">Load anyway</button>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <h1>Gas plume rendering settings</h1>
+    <p class="sub">A recreation of the gas plume visualization I worked on for a demo shown at NVIDIA GTC 2026 (<a href="https://youtu.be/-gy2WUZWxrk" target="_blank" rel="noopener">watch the demo video</a>). All data is synthetic. The full story is in my <a href="https://portfolio.brettrowley.me/">portfolio</a> (password required).</p>
+
+    <h2>Settings</h2>
+    <!-- The values below are Brett's preset, so the panel reads right before the lab
+         loads (plume-lab.js sets them again from its presets once it starts).
+         Custom is selected automatically once a setting changes; picking it again restores those changes. -->
+    <div class="seg seg-fill" id="preset" role="radiogroup" aria-label="Settings">
+      <label><input type="radio" name="preset" value="initial"><span>Default</span></label>
+      <label><input type="radio" name="preset" value="tuned" checked><span>Brett's</span></label>
+      <label><input type="radio" name="preset" value="custom" disabled><span>Custom</span></label>
+    </div>
+
+    <h2>Plume points</h2>
+    <div class="pts">
+      <label for="count">Sample <span class="val" id="count-v">39,000</span></label><span></span>
+      <input id="count" type="range" min="2000" max="60000" step="1000" value="39000"><span></span>
+      <label for="radius" class="pts-next">Size <span class="val" id="radius-v">3 m</span></label><span></span>
+      <input id="radius" type="range" min="0.5" max="12" step="0.5" value="3">
+      <div class="seg" id="units" role="radiogroup" aria-label="Size units">
+        <label><input type="radio" name="units" value="meters" checked><span>Meters</span></label>
+        <label><input type="radio" name="units" value="pixels"><span>Pixels</span></label>
+      </div>
+    </div>
+
+    <h2>Color and opacity</h2>
+    <div class="stops">
+      <div class="stop">
+        <span class="stop-name">Max</span>
+        <input id="c-max" type="color" value="#e3261c" aria-label="Max color">
+        <input id="h-max" class="hex" type="text" value="#e3261c" maxlength="7" spellcheck="false" aria-label="Max hex">
+        <input id="ahigh" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Opacity at Max">
+        <span class="val" id="ahigh-v">70%</span>
+      </div>
+      <div class="stop">
+        <span class="stop-name">High</span>
+        <input id="c-high" type="color" value="#d3d714" aria-label="High color">
+        <input id="h-high" class="hex" type="text" value="#d3d714" maxlength="7" spellcheck="false" aria-label="High hex">
+        <input id="a-high" type="range" min="0" max="1" step="any" value="0.52" disabled aria-label="Opacity at High, set by Min and Max">
+        <span class="val" id="a-high-v">52%</span>
+      </div>
+      <div class="stop">
+        <span class="stop-name">Low</span>
+        <input id="c-low" type="color" value="#29e88d" aria-label="Low color">
+        <input id="h-low" class="hex" type="text" value="#29e88d" maxlength="7" spellcheck="false" aria-label="Low hex">
+        <input id="a-low" type="range" min="0" max="1" step="any" value="0.33" disabled aria-label="Opacity at Low, set by Min and Max">
+        <span class="val" id="a-low-v">33%</span>
+      </div>
+      <div class="stop">
+        <span class="stop-name">Min</span>
+        <input id="c-min" type="color" value="#2f5bea" aria-label="Min color">
+        <input id="h-min" class="hex" type="text" value="#2f5bea" maxlength="7" spellcheck="false" aria-label="Min hex">
+        <input id="alow" type="range" min="0" max="1" step="0.05" value="0.15" aria-label="Opacity at Min">
+        <span class="val" id="alow-v">15%</span>
+      </div>
+    </div>
+
+    <h2>Point overlapping</h2>
+    <!-- Sphere overlap is deck.gl's depthWriteEnabled; color mixing is the blend mode. -->
+    <div class="setting">
+      <div class="setting-name" id="depthWrite-label">Depth writing</div>
+      <p class="note">When enabled, spheres hide any other spheres behind them.</p>
+      <div class="seg" id="depthWrite" role="radiogroup" aria-labelledby="depthWrite-label">
+        <label><input type="radio" name="depthWrite" value="on" checked><span>On</span></label>
+        <label><input type="radio" name="depthWrite" value="off"><span>Off</span></label>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="setting-name" id="blending-label">Blending</div>
+      <p class="note">Change how overlapping transparent spheres are rendered.</p>
+      <div class="seg" id="blending" role="radiogroup" aria-labelledby="blending-label">
+        <label><input type="radio" name="blending" value="normal" checked><span>Normal (alpha)</span></label>
+        <label><input type="radio" name="blending" value="additive"><span>Additive</span></label>
+      </div>
+    </div>
+  </aside>
+</div>
+<!-- Classic scripts, no inline code: the site's CSP allows scripts from this origin only.
+     deck.gl itself is loaded on demand by plume-lab.js from /vendor/. -->
+<script src="/plume-lab/plume-core.js"></script>
+<script src="/plume-lab/plume-lab.js"></script>
+<script data-goatcounter="https://brettrowley.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
