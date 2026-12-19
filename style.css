@@ -288,13 +288,13 @@ a {
 .pull-quote__who strong { font-weight: 700; }
 
 /* =====================================================================
-   Projects: three tiles in a row, stacked on narrower screens
+   Projects: four tiles in a 2 × 2 bento grid, stacked on narrower screens
    ===================================================================== */
 .section--projects { margin-top: clamp(48px, 7vw, 96px); }
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
 }
 @media (max-width: 900px) {

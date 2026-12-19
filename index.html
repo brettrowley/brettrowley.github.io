@@ -80,8 +80,9 @@
   </header>
 
   <!-- ===================== Projects =====================
-       Two personal projects (each served at brettrowley.me/<repo>/) and the
-       way into the password-protected work portfolio, in one row. -->
+       Two personal projects (each served at brettrowley.me/<repo>/), the
+       plume lab, and the way into the password-protected work portfolio,
+       in a 2 × 2 bento grid. -->
   <section class="section--projects" id="projects" aria-labelledby="projects-h">
     <h2 id="projects-h" class="sr-only">Projects</h2>
 
@@ -110,6 +111,19 @@
           <h3 class="tile__title">Dr. Caligari Title Card Generator</h3>
           <p class="tile__text">Curious whether Claude could design a typeface, I built a web app for making title cards inspired by <cite>The Cabinet of Dr. Caligari</cite> (1920).</p>
           <a class="btn btn--brand btn--block" href="caligari-title-cards/" data-goatcounter-click="click-caligari-cards">Make your own title card <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </article>
+
+      <!-- Plume lab: served from this repo at /plume-lab/, copied in from
+           portfolio-site by its scripts/build_public_plume.py. The poster is a
+           still of the lab's embed view until a screen recording replaces it
+           (as a <video data-loop> like the tiles above). -->
+      <article class="tile" style="--tile-bg: #34302A">
+        <div class="tile__media"><img src="img/projects/plume-lab-poster.webp" width="1280" height="704" alt="A methane plume drawn as thousands of colored points over a synthetic industrial site, on a tilted 3D map" loading="lazy"></div>
+        <div class="tile__body">
+          <h3 class="tile__title">Gas Plume Rendering Lab</h3>
+          <p class="tile__text">A recreation of the gas plume visualization I worked on for a demo shown at NVIDIA GTC 2026. Tune the rendering settings and play through the simulation.</p>
+          <a class="btn btn--brand btn--block" href="plume-lab/" data-goatcounter-click="click-plume-lab">Explore the plume lab <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
 
