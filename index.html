@@ -115,11 +115,11 @@
       </article>
 
       <!-- Plume lab: served from this repo at /plume-lab/, copied in from
-           portfolio-site by its scripts/build_public_plume.py. The poster is a
-           still of the lab's embed view until a screen recording replaces it
-           (as a <video data-loop> like the tiles above). -->
-      <article class="tile" style="--tile-bg: #34302A">
-        <div class="tile__media"><img src="img/projects/plume-lab-poster.webp" width="1280" height="704" alt="A methane plume drawn as thousands of colored points over a synthetic industrial site, on a tilted 3D map" loading="lazy"></div>
+           portfolio-site by its scripts/build_public_plume.py. The loop is a
+           screen recording of the lab, cropped to the tile frame; the poster
+           is its first frame. -->
+      <article class="tile" style="--tile-bg: #2D2B25">
+        <div class="tile__media"><video src="video/plume-lab-loop.mp4" poster="img/projects/plume-lab-poster.webp" width="1280" height="704" muted loop playsinline preload="none" data-loop role="img" aria-label="A methane plume drawn as thousands of colored points drifts over a synthetic industrial site on a tilted 3D map"></video></div>
         <div class="tile__body">
           <h3 class="tile__title">Gas Plume Rendering Lab</h3>
           <p class="tile__text">A recreation of the gas plume visualization I worked on for a demo shown at NVIDIA GTC 2026. Tune the rendering settings and play through the simulation.</p>
