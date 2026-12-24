@@ -214,6 +214,7 @@ a {
 .timeline__body { grid-column: 2; }
 .timeline__title { font: var(--type-small-strong); }
 .timeline__body p { font: var(--type-small); }
+.timeline__body p + .dot-links { margin-top: 10px; }
 
 /* Kept in step with the portfolio gallery (gallery.css): bold links,
    24 px targets, same spacing. */
